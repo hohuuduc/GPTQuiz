@@ -13,7 +13,6 @@ router.get('/auth/google/callback',
     const returnTo = (req.session as any)?.returnTo || '/oauth/authorize';
     delete (req.session as any)?.returnTo;
 
-    console.log('Google callback - redirecting to:', returnTo);
     res.redirect(returnTo);
   }
 );

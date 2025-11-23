@@ -2,6 +2,7 @@ import { NextFunction, Request, Response, Router } from 'express';
 import oauth2Server from '../config/oauth2';
 import Client from '../models/client.model';
 import { ValidateDoneFunction } from 'oauth2orize';
+import { authenticateClient } from '../middleware/clientAuth.middleware';
 
 const router = Router();
 
@@ -19,24 +20,18 @@ router.get('/oauth/authorize',
   ensureLoggedIn,
   oauth2Server.authorization(async (clientID, redirectURI, done: ValidateDoneFunction) => {
     try {
-      console.log('OAuth authorize - clientID:', clientID, 'redirectURI:', redirectURI);
       const client = await Client.findOne({ clientId: clientID });
 
       if (!client) {
-        console.error('Client not found:', clientID);
         return done(new Error('Invalid client ID'));
       }
 
-      console.log('Client found, registered redirectUris:', client.redirectUris);
       if (!client.redirectUris.includes(redirectURI)) {
-        console.error('Redirect URI mismatch. Requested:', redirectURI, 'Registered:', client.redirectUris);
         return done(new Error('Invalid redirect URI'));
       }
 
-      console.log('Client validated successfully');
       return done(null, client, redirectURI);
     } catch (error: any) {
-      console.error('OAuth authorization error:', error);
       return done(error);
     }
   }),
@@ -63,10 +58,13 @@ router.post('/oauth/authorize/decision',
   oauth2Server.decision()
 );
 
-router.post('/oauth/token',
+router.post(
+  '/oauth/token',
+  authenticateClient,
   oauth2Server.token(),
   oauth2Server.errorHandler()
 );
+
 
 // Seed a default client for GPT Actions
 const seedDefaultClient = async () => {
@@ -80,10 +78,8 @@ const seedDefaultClient = async () => {
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
-    console.log('Default GPT Action client ready.');
   } catch (error: any) {
     if (error.code !== 11000) {
-      console.error('Error seeding default client:', error);
     }
   }
 };
