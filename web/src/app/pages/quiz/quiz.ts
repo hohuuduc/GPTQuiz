@@ -35,14 +35,16 @@ export class QuizComponent implements OnInit {
 
   ngOnInit() {
     this.startTime = Date.now();
-    const quizTitle = this.route.snapshot.paramMap.get('title');
-    if (quizTitle) {
-      this.quiz = this.quizService.getQuiz(quizTitle);
-      if (this.quiz) {
-        this.endTime = this.startTime + (this.quiz.questions.length * 60 * 1000);
-        this.totalScore = this.quiz.questions.reduce((acc, q) => acc + q.score, 0);
-        this.markedForReview = new Array(this.quiz.questions.length).fill(false);
-      }
+    const quizId = this.route.snapshot.paramMap.get('id');
+    if (quizId) {
+      this.quizService.getQuiz(quizId).subscribe(quiz => {
+        this.quiz = quiz;
+        if (this.quiz && this.quiz.questions) {
+          this.endTime = this.startTime + (this.quiz.questions.length * 60 * 1000);
+          this.totalScore = this.quiz.questions.reduce((acc, q) => acc + q.score, 0);
+          this.markedForReview = new Array(this.quiz.questions.length).fill(false);
+        }
+      });
     }
   }
 
@@ -82,13 +84,25 @@ export class QuizComponent implements OnInit {
       }
     });
 
-    this.resultService.setResult({
+    const result = {
       score: score,
       timeTaken: timeTaken,
       totalQuestions: this.quiz?.questions.length || 0
-    });
+    };
 
-    this.router.navigate(['/result']);
+    this.resultService.saveResult(result).subscribe({
+      next: (savedResult) => {
+        this.resultService.setResult(result); // Keep local state for Result page
+        this.router.navigate(['/result']);
+      },
+      error: (err) => {
+        console.error('Failed to save result', err);
+        // Navigate anyway? Or show error?
+        // For now, navigate anyway to show the result to the user
+        this.resultService.setResult(result);
+        this.router.navigate(['/result']);
+      }
+    });
   }
 
   handleTimeUp() {

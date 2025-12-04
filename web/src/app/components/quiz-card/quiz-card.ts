@@ -17,6 +17,6 @@ export class QuizCardComponent {
   constructor(private router: Router) {}
 
   startQuiz() {
-    this.router.navigate(['/quiz', this.quiz.title]);
+    this.router.navigate(['/quiz', this.quiz.uuid || this.quiz.id || this.quiz.title]);
   }
 }

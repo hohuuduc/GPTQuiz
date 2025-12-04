@@ -17,6 +17,8 @@ export class QuizListComponent implements OnInit {
   constructor(private quizService: QuizService) {}
 
   ngOnInit() {
-    this.quizzes = this.quizService.getQuizzes();
+    this.quizService.getQuizzes().subscribe(quizzes => {
+      this.quizzes = quizzes;
+    });
   }
 }
