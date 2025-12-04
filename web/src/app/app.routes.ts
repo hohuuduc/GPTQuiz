@@ -5,7 +5,7 @@ import { ResultComponent } from './pages/result/result';
 
 export const routes: Routes = [
   { path: '', component: QuizListComponent },
-  { path: 'quiz/:title', component: QuizComponent },
+  { path: 'quiz/:id', component: QuizComponent },
   { path: 'result', component: ResultComponent },
   { path: '**', redirectTo: '' }
 ];

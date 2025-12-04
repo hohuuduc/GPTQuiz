@@ -6,6 +6,8 @@ export interface Question {
 }
 
 export interface Quiz {
+  id?: string;
+  uuid?: string;
   title: string;
   questions: Question[];
 }
